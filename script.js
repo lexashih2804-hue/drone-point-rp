@@ -344,3 +344,45 @@
     }, 3000);
   });
 })();
+
+// Live Discord server member & online counts
+(function () {
+  const INVITE_CODE = "vN5NzPpPE";
+  const pillOnline = document.getElementById("pill-online");
+  const pillMembers = document.getElementById("pill-members");
+  const onlineCount = document.getElementById("online-count");
+  const memberCount = document.getElementById("member-count");
+
+  function pluralRu(n, one, few, many) {
+    const mod10 = n % 10;
+    const mod100 = n % 100;
+    if (mod10 === 1 && mod100 !== 11) return one;
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few;
+    return many;
+  }
+
+  async function updateDiscordStats() {
+    try {
+      const res = await fetch(`https://discord.com/api/v9/invites/${INVITE_CODE}?with_counts=true`);
+      if (!res.ok) return;
+      const data = await res.json();
+      const online = data.approximate_presence_count;
+      const members = data.approximate_member_count;
+
+      if (typeof online === "number") {
+        if (pillOnline) pillOnline.textContent = `${online} в сети`;
+        if (onlineCount) onlineCount.textContent = online;
+      }
+      if (typeof members === "number") {
+        const word = pluralRu(members, "участник", "участника", "участников");
+        if (pillMembers) pillMembers.textContent = `${members} ${word}`;
+        if (memberCount) memberCount.textContent = members;
+      }
+    } catch {
+      // Keep fallback values if API is unreachable
+    }
+  }
+
+  updateDiscordStats();
+  setInterval(updateDiscordStats, 60000);
+})();
